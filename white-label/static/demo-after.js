@@ -29,7 +29,8 @@
 
   /* ---------- bandeau « démo » ---------- */
   const style = document.createElement("style");
-  style.textContent = `.demo-bandeau{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:8px;
+  style.textContent = `.nav-item[data-nav="genealogie"],.nav-item[data-nav="chambres"]{display:none!important}
+  .demo-bandeau{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:8px;
     background:var(--accent,#7b1e3a);color:var(--on-accent,#fff);border-radius:999px;padding:6px 8px 6px 14px;font:600 12px/1.2 var(--font,system-ui);box-shadow:0 2px 8px rgba(0,0,0,.18)}
   .demo-bandeau button{border:0;border-radius:999px;padding:5px 10px;font:inherit;cursor:pointer;background:rgba(255,255,255,.18);color:inherit}
   .demo-bandeau button:hover{background:rgba(255,255,255,.3)}

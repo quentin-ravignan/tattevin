@@ -185,7 +185,8 @@
   const erreur = message => ({ data: null, error: { message } });
   const jourParis = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
   const RPC = {
-    acces_prive: () => ({ data: false, error: null }),
+    // le compte démo est administrateur (les pages Généalogie et Plan des chambres sont masquées par demo-after.js)
+    acces_prive: () => ({ data: base.connecte !== false && (table("membres").find(m => m.email === USER.email) || {}).role === "admin", error: null }),
     liste_vendeurs: () => ({ data: [...new Set(table("membres").map(m => m.nom).filter(Boolean))].sort(), error: null }),
     photos_vendeurs: () => ({ data: table("membres").filter(m => m.nom && m.photo).map(m => ({ nom: m.nom, photo: m.photo })), error: null }),
     maj_ma_photo: () => ({ data: null, error: null }),
