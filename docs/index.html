@@ -1971,7 +1971,7 @@ function renderSaisie(m){
     pm.appendChild(b);
   });
   cp.appendChild(pm);
-  const fam=el("label","case-famille",`<input type="checkbox" id="sv-famille"${sv.famille?" checked":""}><span><b>👪 Famille</b><small class="muted">Remise de ${REMISE_FAMILLE} % sur la transaction, sauf les framboises</small></span>`);
+  const fam=el("label","case-famille",`<input type="checkbox" id="sv-famille"${sv.famille?" checked":""}><span><b>👪 Famille</b><small class="muted">Remise de ${REMISE_FAMILLE} % sur la transaction, sauf la gelée de raisin</small></span>`);
   fam.id="case-famille";fam.hidden=estGratuit(sv.pmt);
   fam.querySelector("input").onchange=e=>{sv.famille=e.target.checked;updateTotal();};
   cp.appendChild(fam);

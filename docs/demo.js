@@ -72,11 +72,12 @@
       const l = lignes.map(([p, qte]) => ({ refId: p.id, nom: p.nom, format: p.format, qte, prix: p.prix }));
       base.seq.factures++;
       const facture = jour(j) + "-" + String(base.seq.factures).padStart(4, "0");
-      const tx = { venteId, client: { prenom, initiale: nom[0] }, lignes: l, paiement, total: l.reduce((s, x) => s + x.qte * x.prix, 0), vendeurPrenom: vendeur, date, facture, facture_date: date };
+      const email = (prenom + "." + nom).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "") + "@example.com";
+      const tx = { venteId, client: { prenom, initiale: nom[0] }, lignes: l, paiement, total: l.reduce((s, x) => s + x.qte * x.prix, 0), vendeurPrenom: vendeur, date, facture, facture_date: date,
+        facture_envois: [{ date, a: email, canal: "email" }] };
       if (paiement === "CB") { tx.statut = "payee"; tx.sumup = { code: "DEMO" + (1000 + n), date, manuel: false }; }
       if (paiement === "Virement" && j < -1) tx.virementRecu = date;
       ajouter("transactions", id, tx);
-      const email = (prenom + "." + nom).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "") + "@example.com";
       ajouter("clients", id, { prenom, nom, email, tel: "06 00 00 00 " + String(10 + i), cp, ville, opposition: false, venteId, date });
     });
     gens.slice(0, 6).forEach(([prenom, nom, cp, ville], i) => {
@@ -227,7 +228,10 @@
     "envoyer-facture"({ tx }) {
       const c = (doc("clients", tx) || {}).data || {};
       const a = c.email || c.tel; if (!a) return { ok: false, erreur: "Pas d'email ni de portable pour ce client." };
-      return { ok: true, a: a + " (démo : rien n'est envoyé)", canal: c.email ? "email" : "sms" };
+      const rep = { ok: true, a: a + " (démo : rien n'est envoyé)", canal: c.email ? "email" : "sms" };
+      const d = doc("transactions", tx);
+      if (d) majDoc("transactions", tx, { ...d.data, facture_envois: [...(d.data.facture_envois || []), { date: maintenant(), a: rep.a, canal: rep.canal }] });
+      return rep;
     },
     remerciements({ vente }) {
       const n = table("docs").filter(r => r.collection === "clients" && r.data.venteId === vente && r.data.email).length;

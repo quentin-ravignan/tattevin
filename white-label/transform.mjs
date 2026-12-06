@@ -120,6 +120,7 @@ const TEXTES = [
   [/L'alambic ambulant, chaque hiver/g, "La cave de la maison"],
   [/\balambics?\b/g, "pressoir"],
   [/carte des digestifs/g, "carte des vins"],
+  [/sauf les framboises/g, "sauf la gelée de raisin"],
   [/\bdu Maison Tattevin/g, "de la Maison Tattevin"], [/\bau Maison Tattevin/g, "à la Maison Tattevin"],
   [/\bpar la Tattevin SAS/g, "par Tattevin SAS"], [/\bla Tattevin SAS/g, "Tattevin SAS"],
   [/\bde le vin\b/g, "du vin"], [/\bà le vin\b/g, "au vin"],
