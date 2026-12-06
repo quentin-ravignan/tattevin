@@ -1,0 +1,151 @@
+{
+ "mise_a_jour": "2026-12-06",
+ "tendances": [
+  {
+   "titre": "Les ventes directes progressent (exemple)",
+   "texte": "Texte de démonstration : les ventes privées et la vente à la propriété gagnent du terrain.",
+   "date": "2026",
+   "source": "https://example.com"
+  },
+  {
+   "titre": "Formats plus petits (exemple)",
+   "texte": "Texte de démonstration : les 50 cl séduisent les nouveaux clients.",
+   "date": "2026",
+   "source": "https://example.com"
+  }
+ ],
+ "marques": [
+  {
+   "nom": "Maison Tattevin",
+   "positionnement": "Maison fictive de démonstration, vendue en millésimes.",
+   "medailles": [],
+   "prix": [
+    {
+     "produit": "2020 75 cl",
+     "prix": "26 €",
+     "ou": "vente privée",
+     "date": "exemple"
+    }
+   ],
+   "evolution_prix": null,
+   "reseaux": [],
+   "actualites": [],
+   "site": "https://example.com"
+  },
+  {
+   "nom": "Maison A (fictive)",
+   "positionnement": "Grande maison de négoce (exemple).",
+   "medailles": [
+    {
+     "concours": "Concours fictif",
+     "annee": "2025",
+     "niveau": "Or"
+    }
+   ],
+   "prix": [
+    {
+     "produit": "Cuvée 75 cl",
+     "prix": "25 €",
+     "ou": "exemple",
+     "date": "exemple"
+    }
+   ],
+   "evolution_prix": null,
+   "reseaux": [],
+   "actualites": [
+    {
+     "date": "2026",
+     "texte": "Actualité de démonstration.",
+     "source": "https://example.com"
+    }
+   ],
+   "site": "https://example.com"
+  },
+  {
+   "nom": "Maison B (fictive)",
+   "positionnement": "Petit domaine biologique (exemple).",
+   "medailles": [],
+   "prix": [
+    {
+     "produit": "Cuvée 75 cl",
+     "prix": "30 €",
+     "ou": "exemple",
+     "date": "exemple"
+    }
+   ],
+   "evolution_prix": null,
+   "reseaux": [],
+   "actualites": [],
+   "site": "https://example.com"
+  }
+ ],
+ "limites": "Données inventées pour la démonstration.",
+ "sources": [
+  {
+   "titre": "Contenu de démonstration (fictif)",
+   "url": "https://example.com"
+  }
+ ],
+ "graphiques": {
+  "export": {
+   "parts": [
+    {
+     "nom": "France",
+     "v": 60,
+     "lab": "60 %",
+     "cls": "s1"
+    },
+    {
+     "nom": "Europe",
+     "v": 25,
+     "lab": "25 %",
+     "cls": "s2"
+    },
+    {
+     "nom": "Monde",
+     "v": 15,
+     "lab": "15 %",
+     "cls": "s0"
+    }
+   ],
+   "note": "Chiffres fictifs."
+  },
+  "terroirs": {
+   "parts": [
+    {
+     "nom": "Coteaux",
+     "v": 55,
+     "lab": "55 %",
+     "cls": "s1"
+    },
+    {
+     "nom": "Plaine",
+     "v": 45,
+     "lab": "45 %",
+     "cls": "s2"
+    }
+   ],
+   "note": "Chiffres fictifs."
+  },
+  "prix_age": {
+   "points": [
+    {
+     "x": 4,
+     "y": 22,
+     "label": "Maison A 2022"
+    },
+    {
+     "x": 8,
+     "y": 30,
+     "label": "Maison B 2018"
+    },
+    {
+     "x": 12,
+     "y": 41,
+     "label": "Maison A 2014"
+    }
+   ],
+   "note": "Prix fictifs."
+  }
+ }
+}

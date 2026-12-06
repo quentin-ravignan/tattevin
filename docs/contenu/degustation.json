@@ -1,0 +1,97 @@
+{
+ "titre": "Ordre de dégustation (démo)",
+ "intro": "Sept millésimes en deux familles, à servir dans cet ordre : d'abord les vins fruités, puis les vins de garde.",
+ "regle": "Pour chaque millésime, c'est la note la plus récente qui est retenue.",
+ "familles": [
+  {
+   "id": "fruit",
+   "nom": "Fruit et fraîcheur",
+   "aromes": [
+    "Cerise",
+    "Framboise",
+    "Poivre",
+    "Violette"
+   ],
+   "millesimes": [
+    "2022",
+    "2020",
+    "2019"
+   ]
+  },
+  {
+   "id": "garde",
+   "nom": "Garde et profondeur",
+   "aromes": [
+    "Cacao",
+    "Cèdre",
+    "Cuir",
+    "Truffe"
+   ],
+   "millesimes": [
+    "2018",
+    "2016",
+    "2015",
+    "2010"
+   ]
+  }
+ ],
+ "notes": {
+  "2010": {
+   "robe": "Tuilé",
+   "couleur": "#7d3a3f",
+   "nez": "Cuir, truffe, fruits secs.",
+   "bouche": "Soyeuse, longue.",
+   "accord": "Truffe, plats de fête.",
+   "date": "2024"
+  },
+  "2015": {
+   "robe": "Rubis tuilé",
+   "couleur": "#74283a",
+   "nez": "Ample, fruits noirs.",
+   "bouche": "Généreuse.",
+   "accord": "Gibier.",
+   "medaille": "Médaille fictive, concours de démonstration",
+   "date": "2025"
+  },
+  "2016": {
+   "robe": "Grenat aux reflets tuilés",
+   "couleur": "#6b2032",
+   "nez": "Sous-bois, cèdre.",
+   "bouche": "Équilibrée et classique.",
+   "accord": "Fromages affinés.",
+   "date": "2025"
+  },
+  "2018": {
+   "robe": "Grenat sombre",
+   "couleur": "#5e1229",
+   "nez": "Fruits confits, réglisse.",
+   "bouche": "Tanins fondus.",
+   "accord": "Plats mijotés.",
+   "date": "2025"
+  },
+  "2019": {
+   "robe": "Pourpre profond",
+   "couleur": "#6d1530",
+   "nez": "Mûre, cacao.",
+   "bouche": "Dense, finale longue.",
+   "accord": "Côte de bœuf.",
+   "date": "2026"
+  },
+  "2020": {
+   "robe": "Grenat",
+   "couleur": "#861a33",
+   "nez": "Cerise noire, épices douces.",
+   "bouche": "Ronde, belle fraîcheur.",
+   "accord": "Volaille rôtie.",
+   "date": "2026"
+  },
+  "2022": {
+   "robe": "Rubis brillant",
+   "couleur": "#9e1b32",
+   "nez": "Fruits rouges frais, pointe florale.",
+   "bouche": "Souple et croquante.",
+   "accord": "Charcuterie, apéritif dînatoire.",
+   "date": "2026"
+  }
+ }
+}

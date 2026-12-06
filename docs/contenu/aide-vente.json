@@ -1,0 +1,130 @@
+{
+ "domaine": {
+  "resume": "Tattevin est une maison de vins fictive, créée pour montrer l'application de caisse et de stock des ventes privées. Toutes les informations de cette page sont inventées.",
+  "points": [
+   "Une maison familiale imaginaire, installée au milieu de ses vignes.",
+   "Des vins rouges de garde vendus en millésimes, du 2010 au 2022.",
+   "Un crémant et un rosé de la maison pour l'apéritif.",
+   "Des formats 50 cl, 75 cl et magnum (150 cl).",
+   "Des ventes privées organisées chez des amis, en salon ou à la maison.",
+   "Une remise famille de 10 % sur la plupart des produits."
+  ]
+ },
+ "millesimes": [
+  {
+   "annee": "2022",
+   "note": "Fruit rouge croquant, tanins souples. À boire dès maintenant ou à garder trois à cinq ans.",
+   "specifique": true,
+   "source": "https://example.com"
+  },
+  {
+   "annee": "2020",
+   "note": "Cerise noire et épices douces, belle fraîcheur. Un millésime rond, facile à conseiller.",
+   "specifique": true,
+   "source": "https://example.com"
+  },
+  {
+   "annee": "2019",
+   "note": "Plus dense, sur la mûre et le cacao. Finale longue.",
+   "specifique": true,
+   "source": "https://example.com"
+  },
+  {
+   "annee": "2018",
+   "note": "Millésime solaire : fruits confits, réglisse, tanins fondus.",
+   "specifique": true,
+   "source": "https://example.com"
+  },
+  {
+   "annee": "2016",
+   "note": "Classique et équilibré, notes de sous-bois et de cèdre.",
+   "specifique": true,
+   "source": "https://example.com"
+  },
+  {
+   "annee": "2015",
+   "note": "Ample et généreux, à servir en magnum pour les grandes tablées.",
+   "specifique": true,
+   "source": "https://example.com"
+  },
+  {
+   "annee": "2010",
+   "note": "Le plus ancien de la cave : cuir, truffe, fruits secs. À carafer.",
+   "specifique": true,
+   "source": "https://example.com"
+  }
+ ],
+ "autres_produits": [
+  {
+   "nom": "Crémant de la maison 75 cl",
+   "description": "Bulles fines, notes d'agrumes. Parfait pour l'apéritif."
+  },
+  {
+   "nom": "Rosé de la maison 75 cl",
+   "description": "Pâle et fruité, à servir bien frais."
+  },
+  {
+   "nom": "Les Trois Cuvées (coffret)",
+   "description": "Trois millésimes pour découvrir la maison ou offrir."
+  },
+  {
+   "nom": "Gelée de raisin",
+   "description": "Une gourmandise pour le fromage ou le petit-déjeuner."
+  }
+ ],
+ "positionnement_vin": [
+  {
+   "marque": "Maison A (fictive)",
+   "style": "Grande maison de négoce, large gamme.",
+   "prix_indicatif": "Environ 25 € la bouteille.",
+   "comparaison": "Plus connue, mais moins de millésimes anciens que Tattevin."
+  },
+  {
+   "marque": "Maison B (fictive)",
+   "style": "Petit domaine en agriculture biologique.",
+   "prix_indicatif": "Environ 30 € la bouteille.",
+   "comparaison": "Style proche, gamme plus courte."
+  }
+ ],
+ "face_aux_autres_alcools": [
+  {
+   "alcool": "Champagne",
+   "argument": "Pour les fêtes, le crémant de la maison offre des bulles fines à un prix plus doux."
+  },
+  {
+   "alcool": "Bière artisanale",
+   "argument": "Le rosé de la maison se boit aussi frais, à l'apéritif."
+  }
+ ],
+ "arguments": [
+  "Des millésimes vendus directement par la maison, sans intermédiaire.",
+  "Un large choix d'âges, du vin à boire aujourd'hui au vin de garde.",
+  "Des formats pour toutes les occasions, du 50 cl au magnum.",
+  "Un coffret prêt à offrir."
+ ],
+ "objections": [
+  {
+   "objection": "C'est cher.",
+   "reponse": "Le 2022 en 50 cl permet de découvrir la maison à petit prix. Les millésimes plus anciens ont passé des années en cave."
+  },
+  {
+   "objection": "Je n'ai pas de cave.",
+   "reponse": "Les millésimes récents se boivent dès maintenant ; on conseille ceux à garder selon la place disponible."
+  }
+ ],
+ "service": [
+  "Servir les rouges vers 16-17 °C, le crémant et le rosé vers 8 °C.",
+  "Carafer les millésimes les plus anciens une heure avant le repas."
+ ],
+ "accords": [
+  "Viandes rouges grillées : 2019 ou 2018.",
+  "Fromages affinés : 2016 ou 2010.",
+  "Apéritif : crémant ou rosé de la maison."
+ ],
+ "sources": [
+  {
+   "titre": "Contenu de démonstration (fictif)",
+   "url": "https://example.com"
+  }
+ ]
+}

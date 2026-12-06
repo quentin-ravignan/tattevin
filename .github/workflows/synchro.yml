@@ -1,0 +1,82 @@
+name: Synchro et publication
+
+# Recopie l'app source (dépôt public), applique la marque Tattevin et le mode démo,
+# vérifie qu'il ne reste aucune trace de la marque d'origine, puis publie sur GitHub Pages.
+on:
+  schedule:
+    - cron: "*/5 * * * *"      # vérifie toutes les 5 minutes si la source a changé
+  workflow_dispatch:            # bouton « Run workflow »
+  repository_dispatch:
+    types: [source-maj]         # déclenchement immédiat possible depuis la source (jeton requis)
+  push:
+    branches: [main]            # modification du script de marque blanche
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: synchro
+  cancel-in-progress: false
+
+env:
+  SOURCE: quentin-ravignan/ravignan
+
+jobs:
+  synchro:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publication.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version de la source
+        id: source
+        run: |
+          SHA=$(git ls-remote "https://github.com/$SOURCE" refs/heads/main | cut -f1)
+          DERNIER=$(cat .source-sha 2>/dev/null || true)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          if [ "$SHA" = "$DERNIER" ] && [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            echo "Source inchangée ($SHA) : rien à faire."
+            echo "rien=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Récupérer la source
+        if: steps.source.outputs.rien != '1'
+        run: |
+          git clone --depth 1 "https://github.com/$SOURCE" /tmp/source
+          git -C /tmp/source checkout --quiet "${{ steps.source.outputs.sha }}" || true
+
+      - uses: actions/setup-node@v4
+        if: steps.source.outputs.rien != '1'
+        with:
+          node-version: 22
+
+      - name: Marque blanche Tattevin (échoue s'il reste une trace)
+        if: steps.source.outputs.rien != '1'
+        run: node white-label/transform.mjs /tmp/source docs
+
+      - name: Enregistrer la copie
+        if: steps.source.outputs.rien != '1'
+        run: |
+          echo "${{ steps.source.outputs.sha }}" > .source-sha
+          git config user.name "tattevin-sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs .source-sha
+          if git diff --cached --quiet; then echo "Aucun changement."; else
+            git commit -m "Synchro : app mise à jour (source ${{ steps.source.outputs.sha }})"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+        if: steps.source.outputs.rien != '1'
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.source.outputs.rien != '1'
+        with:
+          path: docs
+      - name: Publier
+        id: publication
+        if: steps.source.outputs.rien != '1'
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,93 @@
+{
+ "appellation": {
+  "resume": "Région viticole imaginaire, inventée pour la démonstration de l'application.",
+  "points": [
+   {
+    "titre": "Histoire",
+    "texte": "Texte de démonstration."
+   },
+   {
+    "titre": "Cépages",
+    "texte": "Texte de démonstration."
+   }
+  ],
+  "chiffres": [
+   {
+    "libelle": "Maisons de la région",
+    "valeur": "≈ 40 (fictif)"
+   },
+   {
+    "libelle": "Bouteilles par an",
+    "valeur": "≈ 2 millions (fictif)"
+   }
+  ]
+ },
+ "terroirs": [
+  {
+   "nom": "Coteaux",
+   "sols": "Argilo-calcaires (exemple).",
+   "style": "Vins de garde (exemple).",
+   "communes_cles": "Démoville, Exempleville"
+  },
+  {
+   "nom": "Plaine",
+   "sols": "Graves (exemple).",
+   "style": "Vins fruités (exemple).",
+   "communes_cles": "Villefictive"
+  }
+ ],
+ "mentions_age": [
+  {
+   "mention": "Jeune",
+   "definition": "Moins de 3 ans (exemple)."
+  },
+  {
+   "mention": "Garde",
+   "definition": "Plus de 8 ans (exemple)."
+  }
+ ],
+ "domaines": [
+  {
+   "nom": "Maison Tattevin",
+   "commune": "Démoville",
+   "terroir": "Coteaux",
+   "type": "Maison familiale (fictive)",
+   "particularite": "Maison de démonstration.",
+   "site": "https://example.com",
+   "lat": 44.85,
+   "lng": -0.4
+  },
+  {
+   "nom": "Maison A (fictive)",
+   "commune": "Exempleville",
+   "terroir": "Coteaux",
+   "type": "Négoce",
+   "particularite": "Exemple.",
+   "site": "https://example.com",
+   "lat": 44.9,
+   "lng": -0.3
+  },
+  {
+   "nom": "Maison B (fictive)",
+   "commune": "Villefictive",
+   "terroir": "Plaine",
+   "type": "Domaine",
+   "particularite": "Exemple.",
+   "site": "https://example.com",
+   "lat": 44.78,
+   "lng": -0.5
+  }
+ ],
+ "lieux": [
+  {
+   "nom": "Démoville",
+   "description": "Village imaginaire au cœur des vignes (exemple)."
+  }
+ ],
+ "sources": [
+  {
+   "titre": "Contenu de démonstration (fictif)",
+   "url": "https://example.com"
+  }
+ ]
+}
