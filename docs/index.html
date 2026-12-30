@@ -578,6 +578,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .tbl tr.click:hover td{background:var(--sunk)}
 .hbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13px}
 .hbar .bar{grid-column:1/-1}
+.recap-titre{font-size:15px;margin:6px 0 0}.recap-ligne{gap:5px 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}.recap-nom{font-size:14px;font-weight:600;min-width:0}.recap-nom .muted{font-weight:400}.recap-autre{font-size:13px}.recap-total{font-size:15px;color:var(--accent-ink)}
 .email-row{display:flex;align-items:center;gap:8px;font-size:14px;overflow-wrap:anywhere}
 .confirm{display:flex;flex-direction:column;gap:8px;background:var(--bad-soft);border-radius:12px;padding:12px}
 @media (prefers-reduced-motion:no-preference){.btn,.chip,.pmt,.prod-row{transition:background-color .15s,border-color .15s}}
@@ -687,7 +688,12 @@ function appliquerVisibilite(){
 let page="home", venteId=null, tab="tx", confirmClose=false, busy=false;
 const blankNv=()=>({nom:"",lieu:"",dateDebut:today(),dateFin:today(),vendeur:store.get(VENDEUR_KEY),refs:[],extras:[]});
 // portable français (06/07) ou numéro international : ce qui peut recevoir un SMS
-const estPortable=t=>{const d=String(t||"").replace(/[\s.\-()]/g,"");return /^(?:\+33|0033|0)[67]\d{8}$/.test(d)||(/^(?:\+|00)\d{8,15}$/.test(d)&&!/^(?:\+|00)33/.test(d));};
+// portable reconnu par l'envoi de SMS (même règle que la fonction « envoyer-facture »)
+const portableOk=t=>{const d=String(t||"").replace(/[\s.\-()]/g,"");return /^(?:\+33|0033|0)[67]\d{8}$/.test(d)||(/^(?:\+|00)\d{8,15}$/.test(d)&&!/^(?:\+|00)33/.test(d));};
+// numéro remis en forme s'il est écrit autrement : « +33 (0)6… », « 33 6… », « 06/12/… », caractères invisibles d'un copier-coller
+const telNet=t=>{const brut=String(t||"").trim();if(portableOk(brut))return brut;
+  const d=brut.replace(/[^\d+]/g,"").replace(/^(?:\+33|0033|33)0?(?=[67]\d{8}$)/,"0");return portableOk(d)?d:brut;};
+const estPortable=t=>portableOk(telNet(t));
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e||"").trim());
 const blankSv=()=>({client:{nom:"",prenom:"",tel:"",email:"",cp:"",papier:false},lignes:[],pmt:"CB",famille:false,vendeur:store.get(VENDEUR_KEY)});
 const REMISE_FAMILLE=10; // en %
@@ -1585,7 +1591,7 @@ function renderVente(m){
   const att=t.filter(enAttente);
   {const an=t.filter(x=>x.anonyme&&x.type!=="avoir");if(an.length)m.appendChild(el("p","muted num",`👤 ${an.length} client${an.length>1?"s":""} anonyme${an.length>1?"s":""} : ${fmt(an.reduce((s,x)=>s+montant(x),0))}`));}
   {const cmd=t.filter(x=>(x.lignes||[]).some(l=>l.commande)&&!x.livree);if(cmd.length)m.appendChild(el("p","attente-note num",`📦 ${cmd.length} commande${cmd.length>1?"s":""} à livrer`));}
-  {const vir=t.filter(virementAttendu);if(vir.length)m.appendChild(el("p","attente-note num",`🏦 ${vir.length} virement${vir.length>1?"s":""} à recevoir : ${fmt(vir.reduce((s,x)=>s+(x.total||0),0))}`));}
+  {const vir=t.filter(x=>virementAttendu(x)&&!x.annuleePar);if(vir.length)m.appendChild(el("p","attente-note num",`🏦 ${vir.length} virement${vir.length>1?"s":""} à recevoir : ${fmt(vir.reduce((s,x)=>s+(x.total||0),0))}`));}
   if(att.length)m.appendChild(el("p","attente-note num",`⏳ ${att.length} paiement${att.length>1?"s":""} par carte en attente : ${fmt(att.reduce((s,x)=>s+(x.total||0),0))}, non compté${att.length>1?"s":""} dans le chiffre d'affaires`));
   if(parP.length)m.appendChild(el("p","muted num",parP.map(([l,s])=>`${l} ${fmt(s)}`).join(" · ")));
   const offerts=t.filter(x=>estGratuit(x.paiement));
@@ -1604,10 +1610,10 @@ function renderVente(m){
     const l=el("button","link","Clôturer l'événement");l.onclick=()=>demanderCloture(v);m.appendChild(l);
   }
   const tabs=el("div","tabs");
-  const tv=el("button",tab==="tx"?"active":"","Ventes"),ts=el("button",tab==="stock"?"active":"","Stocks"),tvd=el("button",tab==="vendeurs"?"active":"","Vendeurs");
-  tv.onclick=()=>{tab="tx";render();};ts.onclick=()=>{tab="stock";render();};tvd.onclick=()=>{tab="vendeurs";render();};
-  tabs.appendChild(tv);tabs.appendChild(ts);tabs.appendChild(tvd);m.appendChild(tabs);
-  if(tab==="tx")renderTxList(m,t);else if(tab==="vendeurs")renderParVendeur(m,t);else{renderStock(m,v);renderJournalStock(m,v);} // journal du stock : onglet Stocks seulement
+  const tv=el("button",tab==="tx"?"active":"","Ventes"),ts=el("button",tab==="stock"?"active":"","Stocks"),td=el("button",tab==="details"?"active":"","Détails");
+  tv.onclick=()=>{tab="tx";render();};ts.onclick=()=>{tab="stock";render();};td.onclick=()=>{tab="details";render();};
+  tabs.appendChild(tv);tabs.appendChild(ts);tabs.appendChild(td);m.appendChild(tabs);
+  if(tab==="tx")renderTxList(m,t);else if(tab==="details"){renderRecap(m,v,t);renderParVendeur(m,t);}else{renderStock(m,v);renderJournalStock(m,v);} // journal du stock : onglet Stocks seulement
   if(downloads&&isAdmin()){const e=el("button","btn ghost full","📊 Exporter en Excel (récap + détail) 🔑");e.onclick=()=>exportCSV(v);m.appendChild(e);}
   // suppression : libre tant qu'aucune transaction n'est saisie, réservée aux administrateurs ensuite
   if(v.permanente){}
@@ -1651,9 +1657,50 @@ async function supprimerVente(vid){
     busy=false;go("home");flash("Événement supprimé.","ok");
   }catch(e){busy=false;flash(dbMessage(e));render();}
 }
+// récap de l'événement, produit par produit : bouteilles vendues, chiffre d'affaires, reste en stock.
+// Toutes les ventes comptent (à livrer, en commande, hors catalogue) ; le détail dit ce qui n'est pas sorti du stock.
+let recapTri="ca";
+function recapProduits(v,t){
+  const par=new Map(),refs=v.refs||[];
+  const ligne=(nom,format)=>{const k=normTxt([nom,format].filter(Boolean).join(" "));
+    if(!par.has(k))par.set(k,{nom,format:format||"",qte:0,ca:0,livrer:0,libre:0,offert:0,attente:0,stock:null,reste:null});return par.get(k);};
+  refs.forEach(r=>{const p=ligne(r.nom,r.format);if(r.stock){p.stock=(p.stock||0)+r.stock;p.reste=(p.reste||0)+resteDispo(v,r);}});
+  t.filter(x=>x.statut!=="annulee").forEach(x=>{const hors=horsStockDe(x),att=enAttente(x),gratuit=estGratuit(x.paiement);
+    (x.lignes||[]).forEach(l=>{const r=refs.find(z=>z.id===l.refId),p=ligne(r?r.nom:l.nom,r?r.format:l.format),q=l.qte||0;
+      p.qte+=q;if(!att)p.ca+=q*(l.prix||0);
+      if(hors||l.commande)p.livrer+=q;else if(l.libre)p.libre+=q;
+      if(l.offert||gratuit)p.offert+=q;if(att)p.attente+=q;});});
+  return [...par.values()];
+}
+function renderRecap(m,v,t){
+  const tous=recapProduits(v,t),vendus=tous.filter(p=>p.qte||Math.abs(p.ca)>.004),sans=tous.filter(p=>!vendus.includes(p));
+  if(!vendus.length){m.appendChild(el("div","empty","Aucune vente enregistrée pour l'instant : le détail par produit et par vendeur s'affichera ici."));return;}
+  const val=p=>recapTri==="ca"?p.ca:p.qte,tri=(a,b)=>val(b)-val(a)||b.qte-a.qte||b.ca-a.ca;
+  vendus.sort(tri);
+  const caP=vendus.reduce((s,p)=>s+p.ca,0),qteP=vendus.reduce((s,p)=>s+p.qte,0),max=Math.max(...vendus.map(val),0)||1;
+  const c=el("div","card recap");
+  const tete=el("div","row",`<h2>Produit par produit</h2>`),choix=el("div","chips");
+  [["ca","Montant"],["qte","Quantité"]].forEach(([k,lab])=>{const b=el("button","chip"+(recapTri===k?" sel":""),lab);b.type="button";b.setAttribute("aria-pressed",String(recapTri===k));b.title="Trier par "+lab.toLowerCase();
+    b.onclick=()=>{recapTri=k;render();};choix.appendChild(b);});
+  tete.appendChild(choix);c.appendChild(tete);
+  const s=(n,mot)=>`${n} ${mot}${Math.abs(n)>1?"s":""}`;
+  vendus.forEach(p=>{
+    const det=[p.livrer?p.livrer+" à livrer":"",p.libre?p.libre+" hors catalogue":"",p.offert?s(p.offert,"offert"):"",p.attente?p.attente+" en attente de paiement":""].filter(Boolean);
+    const etat=p.reste===null?"":p.reste<0?`<span style="color:var(--bad)">${p.reste} (à découvert)</span>`:p.reste===0?'<span style="color:var(--bad)">Rupture</span>':`<span${p.reste<=2?' style="color:var(--warn)"':""}>reste ${p.reste} / ${p.stock}</span>`;
+    c.appendChild(el("div","hbar recap-ligne",`<span class="recap-nom">${esc(p.nom)} <span class="muted">${esc(p.format)}</span></span><b class="num">${fmt(p.ca)}</b>
+      <div class="bar"><i style="width:${Math.max(0,val(p))/max*100}%;background:var(--accent)"></i></div>
+      <span class="num">${s(p.qte,"vendu")}${det.length?` <span class="muted">dont ${det.join(", ")}</span>`:""}</span><span class="num muted">${etat}</span>`));});
+  // le chiffre d'affaires peut différer de la somme des produits (site web : port, codes de remise, remboursements)
+  const ecart=t.reduce((a,x)=>a+montant(x),0)-caP;
+  if(Math.abs(ecart)>.004)c.appendChild(el("div","row recap-autre muted num",`<span>Port, remises et remboursements</span><span>${fmt(ecart)}</span>`));
+  c.appendChild(el("div","row recap-total num",`<b>Total · ${s(qteP,"article")}</b><b>${fmt(caP+ecart)}</b>`));
+  m.appendChild(c);
+  if(sans.length)m.appendChild(el("div","card recap-sans",`<h2>Pas encore vendus</h2><p class="muted num">${sans.map(p=>esc([p.nom,p.format].filter(Boolean).join(" "))+(p.reste!==null?" ("+p.reste+")":"")).join(" · ")}</p>`));
+}
 // suivi des caissiers : ce que chacun a encaissé, par moyen de paiement
 function renderParVendeur(m,t){
-  if(!t.length){m.appendChild(el("div","empty","Aucune vente enregistrée pour l'instant : le total par vendeur s'affichera ici."));return;}
+  if(!t.length)return; // l'onglet Détails l'annonce déjà
+  m.appendChild(el("h2","recap-titre","Par vendeur"));
   const parV={};t.forEach(x=>{const k=x.vendeurPrenom||"Non renseigné";(parV[k]=parV[k]||[]).push(x);});
   Object.entries(parV).sort((a,b)=>b[1].reduce((s,x)=>s+montant(x),0)-a[1].reduce((s,x)=>s+montant(x),0)).forEach(([nom,l])=>{
     const tot=l.reduce((s,x)=>s+montant(x),0),art=l.reduce((s,x)=>s+(x.lignes||[]).reduce((a,y)=>a+y.qte,0),0);
@@ -2084,10 +2131,10 @@ function dessinerClientCaisse(cc){
       const g=el("div","grid2",`<div class="field"><label for="cl-pre">Prénom *</label><input id="cl-pre" autocomplete="off"></div><div class="field"><label for="cl-nom">Nom *</label><input id="cl-nom" autocomplete="off"></div>`);
       [["cl-pre","prenom"],["cl-nom","nom"]].forEach(([id,k])=>{const i=g.querySelector("#"+id);i.value=c[k]||"";i.oninput=e=>{c[k]=e.target.value;e.target.classList.remove("invalide");};});
       cc.appendChild(g);}
-    // client connu sans email ni portable : on le complète ici
-    if(c.sansCoord===undefined)c.sansCoord=!emailOk(c.email)&&!estPortable(c.tel);
-    if(c.sansCoord){const g=el("div","stack",`<p class="muted">Email ou portable obligatoire : la facture part par email, sinon par SMS.</p><div class="field"><label for="cl-email">Email</label><input id="cl-email" type="email" autocomplete="off" placeholder="pour envoyer la facture"></div>
-      <div class="field"><label for="cl-tel">Portable</label><input id="cl-tel" type="tel" autocomplete="off" placeholder="si pas d'email"></div>`);
+    // client connu sans email ni portable, ou dont l'email n'est pas valide : on le complète ici
+    if(c.sansCoord===undefined)c.sansCoord=!emailOk(c.email)&&(!!String(c.email||"").trim()||!estPortable(c.tel));
+    if(c.sansCoord){const g=el("div","stack",`<p class="muted">Email ou portable, un seul suffit : la facture part par email, sinon par SMS.</p><div class="field"><label for="cl-email">Email</label><input id="cl-email" type="email" autocomplete="off" placeholder="pour envoyer la facture"></div>
+      <div class="field"><label for="cl-tel">Portable</label><input id="cl-tel" type="tel" autocomplete="off" placeholder="ex : 06 12 34 56 78"></div>`);
       [["cl-email","email"],["cl-tel","tel"]].forEach(([id,k])=>{const i=g.querySelector("#"+id);i.value=c[k]||"";i.oninput=e=>{c[k]=e.target.value;e.target.classList.remove("invalide");};});
       cc.appendChild(g);}
     // code postal : demandé seulement s'il manque sur la fiche ; il y est ensuite gardé
@@ -2129,9 +2176,9 @@ function dessinerClientCaisse(cc){
     <div class="field"><label for="cl-nom">Nom du contact</label><input id="cl-nom" autocomplete="off" placeholder="facultatif"></div></div>`
     :`<div class="grid2"><div class="field"><label for="cl-pre">Prénom *</label><input id="cl-pre" autocomplete="off"></div>
     <div class="field"><label for="cl-nom">Nom *</label><input id="cl-nom" autocomplete="off"></div></div>`)+`
-    <p class="muted">Email ou portable obligatoire : la facture part par email, sinon par SMS.</p>
+    <p class="muted">Email ou portable, un seul suffit : la facture part par email, sinon par SMS.</p>
     <div class="field"><label for="cl-email">Email</label><input id="cl-email" type="email" autocomplete="off" placeholder="prenom@exemple.fr"></div>
-    <div class="field"><label for="cl-tel">Portable</label><input id="cl-tel" type="tel" autocomplete="off" placeholder="si pas d'email"></div>
+    <div class="field"><label for="cl-tel">Portable</label><input id="cl-tel" type="tel" autocomplete="off" placeholder="ex : 06 12 34 56 78"></div>
     <div class="field"><label for="cl-adresse">Adresse</label><input id="cl-adresse" autocomplete="off" placeholder="facultatif, imprimée sur la facture"></div>
     <div class="grid2"><div class="field"><label for="cl-cp">Code postal *</label><input id="cl-cp" autocomplete="off" inputmode="numeric" maxlength="10" placeholder="ex : 00000"></div>
     <div class="field"><label for="cl-ville">Ville</label><input id="cl-ville" autocomplete="off" placeholder="facultatif"></div></div>`);
@@ -2393,7 +2440,7 @@ async function renvoyerFacture(x){
   const go=el("button","btn primary full","📧 Renvoyer");const no=el("button","btn ghost full","Annuler");
   no.onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove();};
   go.onclick=async()=>{
-    const email=ie.value.trim(),tel=it.value.trim();
+    const email=ie.value.trim(),tel=telNet(it.value);
     if(email&&!emailOk(email))return info.textContent="⚠️ Cet email n'est pas valide.";
     if(!email&&!estPortable(tel))return info.textContent="⚠️ Indiquez un email ou un portable.";
     go.disabled=true;go.textContent="Envoi…";
@@ -2579,10 +2626,11 @@ async function submitTx(){
   if(!gratuit&&sv.client.pro&&!String(sv.client.raisonSociale||"").trim())return erreurChamp("cl-rs","Indiquez la raison sociale du client.");
   if(!gratuit&&!anonyme&&!sv.client.pro&&(!sv.client.prenom.trim()||!sv.client.nom.trim()))
     return sv.client.nouveau||sv.client.existant?erreurChamp(!sv.client.prenom.trim()?"cl-pre":"cl-nom","Indiquez le prénom et le nom du client."):erreurChamp("","Choisissez un client existant ou « Nouveau client ».");
-  if(!gratuit&&sv.client.email.trim()&&!emailOk(sv.client.email))return erreurChamp("cl-email","L'email du client n'est pas valide.");
+  if(!gratuit&&sv.client.email.trim()&&!emailOk(sv.client.email))return erreurChamp("cl-email",estPortable(sv.client.tel)?"Cet email n'est pas valide : corrigez-le, ou effacez-le pour envoyer la facture par SMS.":"L'email du client n'est pas valide.");
   if(!gratuit&&!centrale&&!anonyme&&!emailOk(sv.client.email)&&!estPortable(sv.client.tel))
-    return erreurChamp("cl-email","Indiquez l'email ou le portable du client, pour lui envoyer sa facture.");
-  if(centrale&&v.association&&sv.client.optin&&!emailOk(sv.client.email))return erreurChamp("cl-email","Le client accepte nos informations : indiquez son email.");
+    return String(sv.client.tel||"").trim()?erreurChamp("cl-tel","Ce numéro ne peut pas recevoir de SMS : indiquez un portable (06 ou 07, ou +34… pour l'étranger), ou un email.")
+      :erreurChamp("cl-email","Indiquez l'email ou le portable du client (un seul suffit), pour lui envoyer sa facture.");
+  if(centrale&&v.association&&sv.client.optin&&!emailOk(sv.client.email)&&!estPortable(sv.client.tel))return erreurChamp("cl-email","Le client accepte nos informations : indiquez son email ou son portable.");
   if(!gratuit&&!centrale&&!anonyme&&!/^[A-Za-z0-9][A-Za-z0-9 -]{2,9}$/.test(String(sv.client.cp||"").trim()))return erreurChamp("cl-cp","Indiquez le code postal du client.");
   if(!sv.lignes.length)return flash("Ajoutez au moins un produit.");
   // jamais de stock négatif (sauf vente à livrer, hors stock de la vente) ; contrôlé sur les ventes à jour
@@ -2593,7 +2641,7 @@ async function submitTx(){
   const lignes=sv.lignes.map(l=>({refId:l.refId,nom:l.nom,format:l.format,qte:l.qte,prix:gratuit||l.offert?0:famille?prixLigne(l):l.prix,
     ...(gratuit||l.offert?{valeur:l.prix}:{}),...(l.offert?{offert:true}:{}),...(famille&&!sansRemise(l)?{prixPublic:l.prix}:{}),...(l.libre?{libre:true}:{}),...(l.commande?{commande:true}:{})}));
   if(gratuit&&!sv.client.prenom.trim())sv.client.prenom=sv.pmt;
-  const contact={...(anonyme?{anonyme:true}:{}),prenom:sv.client.prenom.trim(),nom:sv.client.nom.trim(),tel:sv.client.tel.trim(),email:sv.client.email.trim(),cp:String(sv.client.cp||"").trim().toUpperCase(),
+  const contact={...(anonyme?{anonyme:true}:{}),prenom:sv.client.prenom.trim(),nom:sv.client.nom.trim(),tel:telNet(sv.client.tel),email:sv.client.email.trim(),cp:String(sv.client.cp||"").trim().toUpperCase(),
     ...(String(sv.client.adresse||"").trim()?{adresse:String(sv.client.adresse).trim()}:{}),
     ...(sv.client.pro?{pro:true,raisonSociale:String(sv.client.raisonSociale||"").trim(),siren:String(sv.client.siren||"").replace(/\s/g,""),tvaClient:String(sv.client.tvaClient||"").trim().toUpperCase()}:{}),
     ...(v.association?{consentement:!!sv.client.optin}:{opposition:!!sv.client.opposition}),...(String(sv.client.ville||"").trim()?{ville:String(sv.client.ville).trim()}:{})};
@@ -3090,7 +3138,7 @@ function creerVue3D(){
 function renderSkate(m){
   const box=el("div","skate");m.appendChild(box);
   box.appendChild(el("div","p3-msg","Chargement du jeu…"));
-  Promise.all([chargerThree(),window.lancerSkate?null:chargerScript("skate.js?v=4")])
+  Promise.all([chargerThree(),window.lancerSkate?null:chargerScript("skate.js?v=5")])
     .then(()=>{if(box.isConnected)return window.lancerSkate(box).catch(e=>{console.error(e);box.innerHTML="";box.appendChild(el("div","p3-msg","Le jeu n'est pas disponible sur cet appareil."));});})
     .catch(()=>{box.innerHTML="";box.appendChild(el("div","p3-msg","Impossible de charger le jeu. Vérifiez la connexion puis réessayez."));});
 }
@@ -4565,7 +4613,7 @@ async function iaRepondre(question){
   }
   // vendeurs : pas de classement, seulement où trouver le total de chacun
   if(a("vendeur","qui a vendu","qui a le plus","meilleur vendeur","classement")){
-    return "Je ne fais pas de classement des vendeurs. Le total encaissé par chacun se trouve dans l'onglet Vendeurs de l'événement.";
+    return "Je ne fais pas de classement des vendeurs. Le total encaissé par chacun se trouve dans l'onglet Détails de l'événement.";
   }
   // client
   if(a("client","achete","a pris","dernier achat","commande")){
